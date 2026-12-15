@@ -98,6 +98,20 @@
       });
       otp.hidden = false;
     }
+    var mobOtp = $('#mob-otp'), mobList = $('#mob-otp-list'), mobCnt = $('.mob-otp-cnt');
+    if (mobOtp && mobList && heads.length > 1) {
+      var kmD = function (n) { return String(n).replace(/\d/g, function (d) { return '០១២៣៤៥៦៧៨៩'[d]; }); };
+      if (mobCnt) mobCnt.textContent = '(' + kmD(heads.length) + ')';
+      heads.forEach(function (h) {
+        var li = doc.createElement('li'), a = doc.createElement('a');
+        li.className = h.tagName === 'H3' ? 'l3' : 'l2';
+        a.href = '#' + h.id;
+        a.textContent = h.textContent.replace(/#$/, '').trim();
+        li.appendChild(a); mobList.appendChild(li);
+      });
+      mobList.addEventListener('click', function (e) { if (e.target.closest('a')) mobOtp.open = false; });
+      mobOtp.hidden = false;
+    }
     if (side) $$('.sub a', side).forEach(function (a) { var hr = a.getAttribute('href'); if (hr.charAt(0) === '#') sideLinks[hr.slice(1)] = a; });
     var mark = function (id) {
       var k, h = doc.getElementById(id);
@@ -229,8 +243,39 @@
     } else if (sBox && sBox.hidden && ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'))) {
       e.preventDefault();
       search(true);
+    } else if (!typing && !box && (!sBox || sBox.hidden) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.key === 'ArrowLeft') { var prev = $('nav.pager a.prev'); if (prev) prev.click(); }
+      else if (e.key === 'ArrowRight') { var next = $('nav.pager a.next'); if (next) next.click(); }
     }
   });
+
+  // ---- lazy YouTube player for PISA chapter & home videos
+  doc.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('a.pisa-yt[data-yt]');
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    var id = link.getAttribute('data-yt');
+    var fr = doc.createElement('iframe');
+    fr.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0';
+    fr.title = link.getAttribute('aria-label') || 'PISA YouTube Video';
+    fr.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+    fr.allowFullscreen = true;
+    link.innerHTML = '';
+    link.appendChild(fr);
+  });
+
+  // ---- print & toggle-all answers in chapter toolbar
+  var printBtn = $('#print-btn'), ansAll = $('#ans-all');
+  if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+  if (ansAll) {
+    ansAll.addEventListener('click', function () {
+      var folds = $$('details.ans-fold', article);
+      var open = ansAll.getAttribute('aria-pressed') !== 'true';
+      folds.forEach(function (d) { d.open = open; });
+      ansAll.setAttribute('aria-pressed', open ? 'true' : 'false');
+      ansAll.textContent = open ? 'លាក់ចម្លើយទាំងអស់' : 'បង្ហាញចម្លើយទាំងអស់';
+    });
+  }
 
   // ---- home: «continue reading» goes back to the last section read
   var resume = $('#resume');
